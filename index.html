@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Video Downloader</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient-start: #0f172a;
+            --bg-gradient-end: #1e1b4b;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            
+            /* Default Neutral Colors */
+            --brand-main: #3b82f6; 
+            --brand-blob-1: #4f46e5;
+            --brand-blob-2: #8b5cf6;
+            --btn-gradient: linear-gradient(135deg, #3b82f6, #4f46e5);
+            --btn-shadow: rgba(59, 130, 246, 0.4);
+        }
+
+        /* Dynamic Theme Overrides applied via JS */
+        
+        body.theme-tiktok {
+            --brand-main: #ff0050;
+            --brand-blob-1: #00f2fe;
+            --brand-blob-2: #ff0050;
+            --btn-gradient: linear-gradient(135deg, #00f2fe, #ff0050);
+            --btn-shadow: rgba(255, 0, 80, 0.4);
+        }
+
+        body.theme-instagram {
+            --brand-main: #e1306c;
+            --brand-blob-1: #833ab4;
+            --brand-blob-2: #fd1d1d;
+            --btn-gradient: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+            --btn-shadow: rgba(225, 48, 108, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        /* Animated Blobs */
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.5;
+            animation: float 10s infinite alternate ease-in-out;
+            transition: background 1s ease;
+        }
+        .blob-1 {
+            width: 350px;
+            height: 350px;
+            background: var(--brand-blob-1);
+            top: -5%;
+            left: -10%;
+        }
+        .blob-2 {
+            width: 450px;
+            height: 450px;
+            background: var(--brand-blob-2);
+            bottom: -15%;
+            right: -10%;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 60px) scale(1.1); }
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            z-index: 1;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        p.subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        /* Input Area */
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .platform-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            fill: var(--text-secondary);
+            transition: fill 0.3s ease;
+        }
+
+        input[type="url"] {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid var(--input-border, rgba(255,255,255,0.2));
+            border-radius: 16px;
+            padding: 18px 20px 18px 55px;
+            font-size: 16px;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="url"]:focus {
+            border-color: var(--brand-main);
+            box-shadow: 0 0 0 4px var(--btn-shadow);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        input[type="url"]::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            border-radius: 16px;
+            border: none;
+            background: var(--btn-gradient);
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px var(--btn-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            outline: none;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px var(--btn-shadow);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Status & Results */
+        .status-box {
+            display: none;
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .status-box.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+        
+        .status-box.success {
+            display: block;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86efac;
+        }
+
+        .loader {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Setup Guide specific formatting */
+        .api-guide {
+            text-align: left;
+            margin-top: 10px;
+        }
+        .api-guide code {
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="glass-card">
+        <header>
+            <h1>Media Downloader</h1>
+            <p class="subtitle">Download beautiful videos from TikTok or Instagram.</p>
+        </header>
+
+        <div class="input-group">
+            <div class="input-wrapper">
+                <svg class="platform-icon" id="link-icon" viewBox="0 0 24 24">
+                    <path d="M13.2 12.3c-.6-.7-1.4-1.2-2.3-1.4v-4.1h2v-2.3H8.3v10.9c0 1.5-1.2 2.7-2.7 2.7-1.5 0-2.7-1.2-2.7-2.7s1.2-2.7 2.7-2.7c.3 0 .7.1 1 .2v-2.1c-.3-.1-.7-.1-1-.1-2.6 0-4.7 2.1-4.7 4.7s2.1 4.7 4.7 4.7 4.7-2.1 4.7-4.7v-7.3c1.3.8 2.3 2 2.7 3.4l-2.1 1h2.2v-.2z" fill="currentColor"/>
+                </svg>
+                <input type="url" id="url-input" placeholder="Paste TikTok or Instagram link here...">
+            </div>
+        </div>
+
+        <button id="download-btn">
+            <span id="btn-text">Find Video</span>
+            <div class="loader" id="loader"></div>
+        </button>
+
+        <div class="status-box" id="status-box"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlInput = document.getElementById('url-input');
+            const downloadBtn = document.getElementById('download-btn');
+            const btnText = document.getElementById('btn-text');
+            const loader = document.getElementById('loader');
+            const statusBox = document.getElementById('status-box');
+            const body = document.body;
+            const icon = document.getElementById('link-icon');
+
+            // SVG Icons for different states
+            const svgLink = `<path d="M13.2 12.3c-.6-.7-1.4-1.2-2.3-1.4v-4.1h2v-2.3H8.3v10.9c0 1.5-1.2 2.7-2.7 2.7-1.5 0-2.7-1.2-2.7-2.7s1.2-2.7 2.7-2.7c.3 0 .7.1 1 .2v-2.1c-.3-.1-.7-.1-1-.1-2.6 0-4.7 2.1-4.7 4.7s2.1 4.7 4.7 4.7 4.7-2.1 4.7-4.7v-7.3c1.3.8 2.3 2 2.7 3.4l-2.1 1h2.2v-.2z"/>`;
+            const svgTiktok = `<path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 2.12-1.01 4.22-2.58 5.76-1.58 1.54-3.79 2.45-5.99 2.39-2.37-.06-4.66-1.11-6.19-2.88-1.51-1.76-2.22-4.16-1.95-6.49.27-2.21 1.4-4.25 3.12-5.61 1.65-1.29 3.82-1.85 5.86-1.64v4.06c-1.39-.14-2.84.14-3.95 1.01-1.11.87-1.78 2.29-1.72 3.73.06 1.42.82 2.78 2.02 3.55 1.19.75 2.73 1.02 4.09.68 1.35-.34 2.53-1.27 3.16-2.52.54-1.07.82-2.29.81-3.51-.03-5.61 0-11.23-.03-16.84h4.55z" fill="currentColor"/>`;
+            const svgInsta = `<path d="M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07-3.2 0-3.58-.01-4.85-.07-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.64-.07-4.85s.01-3.58.07-4.85c.15-3.23 1.66-4.77 4.92-4.92 1.27-.06 1.65-.07 4.85-.07zm0-2.16c-3.26 0-3.67.01-4.95.07-5.11.23-6.74 1.86-6.97 6.96-.06 1.28-.07 1.69-.07 4.95s.01 3.67.07 4.95c.23 5.1 1.86 6.74 6.97 6.97 1.28.06 1.69.07 4.95.07 3.26 0 3.67-.01 4.95-.07 5.1-.23 6.74-1.87 6.97-6.97.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.23-5.1-1.86-6.73-6.97-6.96-1.28-.06-1.69-.07-4.95-.07zm0 5.84c-3.4 0-6.16 2.76-6.16 6.16s2.76 6.16 6.16 6.16 6.16-2.76 6.16-6.16-2.76-6.16-6.16-6.16zm0 10.16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm3.96-11.4a1.44 1.44 0 100-2.88 1.44 1.44 0 000 2.88z" fill="currentColor"/>`;
+
+            // Detect Platform on Input
+            urlInput.addEventListener('input', (e) => {
+                const url = e.target.value.toLowerCase();
+                if (url.includes('tiktok.com')) {
+                    body.className = 'theme-tiktok';
+                    icon.innerHTML = svgTiktok;
+                } else if (url.includes('instagram.com')) {
+                    body.className = 'theme-instagram';
+                    icon.innerHTML = svgInsta;
+                } else {
+                    body.className = '';
+                    icon.innerHTML = svgLink;
+                }
+                statusBox.className = 'status-box';
+                statusBox.innerHTML = '';
+            });
+
+            // -------------------------------------------------------------------------
+            // API CONFIGURATION ZONE
+            // To make downloads work, grab a free API key from a RapidAPI endpoint
+            // Example: https://rapidapi.com/yi005/api/tiktok-video-no-watermark2
+            // -------------------------------------------------------------------------
+            const RAPIDAPI_KEY = "fa9094f7ddmsh8fa7f8e1f76f388p1cc2bfjsncea6add40ae4";
+            
+            const rapidApiEndpoint = "https://tiktok-video-no-watermark2.p.rapidapi.com/?url=";
+            const rapidApiHost = "tiktok-video-no-watermark2.p.rapidapi.com";
+
+            downloadBtn.addEventListener('click', async () => {
+                const url = urlInput.value.trim();
+                if(!url) {
+                    showError("Please paste a valid video URL first.");
+                    return;
+                }
+
+                // If user hasn't set up the API yet
+                if(RAPIDAPI_KEY === "YOUR_RAPIDAPI_KEY_HERE" || RAPIDAPI_KEY === "") {
+                    showApiGuide();
+                    return;
+                }
+
+                // Attempting download logic (requires the valid key above)
+                setLoading(true);
+                try {
+                    const response = await fetch(rapidApiEndpoint + encodeURIComponent(url), {
+                        method: 'GET',
+                        headers: {
+                            'x-rapidapi-key': RAPIDAPI_KEY,
+                            'x-rapidapi-host': rapidApiHost
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data && data.data && data.data.play) {
+                        showSuccess("Video found! Starting download...", data.data.play);
+                        forceDownload(data.data.play, 'video.mp4');
+                    } else {
+                        showError("Failed to fetch video. Double check the URL and your API Key.");
+                    }
+                } catch (err) {
+                    showError("Network error occurred or API Key is invalid.");
+                } finally {
+                    setLoading(false);
+                }
+            });
+
+            // Helper to simulate a native download prompt
+            async function forceDownload(url, filename) {
+                try {
+                    statusBox.innerHTML = `<strong>Status:</strong> Downloading video file... this may take a few seconds...`;
+                    statusBox.className = 'status-box';
+                    statusBox.style.display = 'block';
+
+                    // Use CORS proxy to bypass browser security for direct downloads
+                    const corsProxy = "https://corsproxy.io/?" + encodeURIComponent(url);
+                    const response = await fetch(corsProxy);
+                    
+                    if (!response.ok) throw new Error("Proxy failed");
+                    
+                    const blob = await response.blob();
+                    const objectUrl = URL.createObjectURL(blob);
+                    
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = objectUrl;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    URL.revokeObjectURL(objectUrl);
+                    document.body.removeChild(a);
+                    showSuccess("Video downloaded successfully!");
+                } catch(e) {
+                    console.log("Direct download failed, falling back to new tab: ", e);
+                    // Fallback to opening in a new tab if the blob download fails
+                    showSuccess("Video opened! Please right-click (or long-press) the video and select <strong>'Save Video As...'</strong> to save it to your device.", url);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.target = "_blank"; 
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                }
+            }
+
+            function setLoading(isLoading) {
+                downloadBtn.disabled = isLoading;
+                btnText.style.display = isLoading ? 'none' : 'block';
+                loader.style.display = isLoading ? 'block' : 'none';
+            }
+
+            function showError(msg) {
+                statusBox.className = 'status-box error';
+                statusBox.innerHTML = `<strong>Error:</strong> ${msg}`;
+            }
+
+            function showSuccess(msg, link) {
+                statusBox.className = 'status-box success';
+                statusBox.innerHTML = `<strong>Success!</strong> ${msg} <br> <a href="${link}" target="_blank" style="color:inherit; text-decoration:underline;">Click here if download doesn't start</a>`;
+            }
+
+            function showApiGuide() {
+                statusBox.className = 'status-box error';
+                statusBox.innerHTML = `
+                    <div class="api-guide">
+                        <strong style="font-size:16px;">API Key Required!</strong><br><br>
+                        Because of social media restrictions, this app requires a backend API proxy to download files securely.<br><br>
+                        <strong>How to activate it:</strong><br>
+                        1. Open this <code>index.html</code> file in any text editor.<br>
+                        2. Find the code line: <code>const RAPIDAPI_KEY = "YOUR_RAPIDAPI_KEY_HERE"</code> (around line 240)<br>
+                        3. Replace it with your free key from your preferred RapidAPI scraper.<br>
+                        4. Save and refresh this page.
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
